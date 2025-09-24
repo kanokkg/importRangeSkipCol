@@ -1,0 +1,47 @@
+function importRangeSkipCol5() {
+  var sourceSpreadsheetId = "XXXXX"; //Link googlesheet
+  var sheetNames = ["AAA", "BBB"]; // ชื่อชีตที่ต้องการคัดลอก
+
+  var sourceSS = SpreadsheetApp.openById(sourceSpreadsheetId);
+  var targetSS = SpreadsheetApp.getActiveSpreadsheet();
+
+  sheetNames.forEach(function(sheetName) {
+    var sourceSheet = sourceSS.getSheetByName(sheetName);
+    var targetSheet = targetSS.getSheetByName(sheetName);
+
+    // ถ้าไม่พบชีตปลายทาง ให้สร้างใหม่
+    if (!targetSheet) {
+      targetSheet = targetSS.insertSheet(sheetName);
+    }
+
+    if (!sourceSheet) {
+      Logger.log("ไม่พบชีตต้นทาง: " + sheetName);
+      return; // ข้ามชีตนี้
+    }
+
+    // หาจำนวนแถวมากที่สุดในคอลัมน์ A-D และ F
+    var lastRow = Math.max(
+      sourceSheet.getRange("A:A").getLastRow(),
+      sourceSheet.getRange("B:B").getLastRow(),
+      sourceSheet.getRange("C:C").getLastRow(),
+      sourceSheet.getRange("D:D").getLastRow(),
+      sourceSheet.getRange("F:F").getLastRow()
+    );
+
+    // ดึงข้อมูลคอลัมน์ A-D
+    var dataAtoD = sourceSheet.getRange(1, 1, lastRow, 4).getValues();
+    if (dataAtoD.length > 0) {
+      targetSheet.getRange(1, 1, dataAtoD.length, 4).setValues(dataAtoD);
+    }
+
+    // ดึงข้อมูล F
+    var dataF = sourceSheet.getRange(1, 6, lastRow, 1).getValues();
+    if (dataF.length > 0) {
+      targetSheet.getRange(1, 6, dataF.length, 1).setValues(dataF);
+    }
+
+    // ดึงและวางค่า E2 //กรณีที่ไม่ดึงคอลัมน์ E แต่ให้ดึงบางส่วนใสในช่อง เช่น E2
+    var e2Value = sourceSheet.getRange("E2").getValue();
+    targetSheet.getRange("E2").setValue(e2Value);
+  });
+}
